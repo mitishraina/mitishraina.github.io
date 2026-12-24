@@ -11,7 +11,7 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => `&#${c.charCodeAt()};`
 const tab = u => /^https?:|\.pdf$/i.test(u) ? ' target="_blank" rel="noopener"' : '';
 const newTabs = el => el.querySelectorAll('a[href]').forEach(a => { if (tab(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener' } });
 newTabs(main);
-const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${at(u)}"${tab(u)}>${t}</a>`);
+const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${at(u)}"${tab(u)}>${t}</a>`).replace(/==(.+?)==/g, '<mark>$1</mark>');
 const linkRow = o => Object.entries(o || {}).filter(([, u]) => u).map(([t, u]) => `<a href="${esc(at(u))}"${tab(u)}>${esc(t)}</a>`).join('');
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const when = d => { const [y, m] = String(d ?? '').split('-'); return m ? `${MON[m - 1]} ${y}` : y };

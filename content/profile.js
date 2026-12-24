@@ -1,5 +1,5 @@
 /* PROFILE: your name, bio, links and the menu. Used on every page.
-   Links inside the bio are written [words](https://example.com). */
+   Links inside the bio are written [words](https://example.com), and ==words== get the yellow highlight. */
 
 const profile = {
   draft: false,  // true shows a "sample content" notice on every page
@@ -14,7 +14,7 @@ const profile = {
   logo: "",
 
   bio: [
-    "The interesting part of machine learning or artificial intelligence isn't always the model. Sometimes, it's everything around it. My interests lie beyond the model itself: training dynamics, optimization, and mechanistic interpretability that helps understand black boxes more deeply.",
+    "==The interesting part of machine learning or artificial intelligence isn't always the model. Sometimes, it's everything around it.== Hi! I'm Mitish Raina, an ML Researcher at FastCode AI who happens to be a student. These days I've been researching an NP-hard problem studying algorithmic approaches and empirical methods to understand how we can tackle problems that are computationally difficult at scale.",
     "Beyond research, I've built and competed extensively through hackathons, with 4 wins across national-level hackathons. For me, they're another way of taking an idea from a blank page to something that actually works under constraints.",
     "I learn primarily by building, from research experiments and open source projects to hackathons and the occasional idea that probably should have stayed on a whiteboard. And when I'm not doing any of that, you'll probably find me out on a 5K run, playing chess, or on a football pitch.",
   ],
