@@ -19,7 +19,7 @@ const profile = {
     "I learn primarily by building, from research experiments and open source projects to hackathons and the occasional idea that probably should have stayed on a whiteboard. And when I'm not doing any of that, you'll probably find me out on a 5K run, playing chess, or on a football pitch.",
   ],
 
-  interests: ["AI agents", "Evals and benchmarks", "LLMs", "Reinforcement learning", "World models", "JEPA", "Mechanistic interpretability"],
+  interests: ["AI Agents", "LLMs", "Model Evals and Benchmarking", "Reinforcement learning", "World models", "Mechanistic interpretability"],
 
   links: {
     "Email": "mailto:mitishraina.dev@gmail.com",
