@@ -30,7 +30,7 @@ const experience = [
     points: [
       "Engineered SPA architecture using ReactJS and TypeScript, driving 40K+ organic installs and 9.4K+ monthly active users, while building a state management layer to enable low-latency interactions, minimized re-renders, and maintain high Lighthouse scores.",
       "Designed and shipped an enterprise workflow builder with automation logic, enabling agent-like task orchestration cutting manual setup by 30–40% and accelerating enterprise automation rollouts.",
-      "Spearheaded end-to-end development of core hiring workflows, streamlining recruitment operations and enabling the company to scale from pre-revenue to nearly q$500K in ARR within three months.",
+      "Spearheaded end-to-end development of core hiring workflows, streamlining recruitment operations and enabling the company to scale from pre-revenue to nearly $500K in ARR within three months.",
     ],
   },
   {
