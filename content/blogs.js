@@ -3,14 +3,23 @@
      2. Set its title and date, and paste the article text where it says to
      3. Copy a { ... }, block below with  url: "blogs/my-post.html"
      4. Commit and push
+   Dates are year-month-day, such as "2026-12-31". The newest comes first.
    For something hosted only elsewhere, use  url: "https://..." */
 
 const blogs = [
   {
+    title: "Why Predicting Less Might Teach Machines More?",
+    short: "World models",
+    where: "Article",
+    date: "2026-12-31",
+    url: "blogs/predicting-less.html",
+    topics: ["World models", "Evals and benchmarks"],
+  },
+  {
     title: "Where Agent Memory Breaks: a failure study of Supermemory on LongMemEval",
     short: "Memory study",
     where: "Research article",
-    date: "2026-12",
+    date: "2026-12-11",
     url: "https://mitishraina.github.io/memorybench/",
     topics: ["AI agents", "Evals and benchmarks", "LLMs"],
   },
@@ -18,7 +27,7 @@ const blogs = [
     title: "The Best Way to Measure Intelligence is to Manufacture Stupidity",
     short: "Evals",
     where: "Article",
-    date: "2026-11",
+    date: "2026-11-17",
     url: "blogs/measure-intelligence.html",
     topics: ["AI agents", "Evals and benchmarks"],
     links: { "Read on X": "https://x.com/mitishraina/status/2135390128441114896" },
@@ -27,7 +36,7 @@ const blogs = [
     title: "Is Self-Improving AI agents on Long-Horizon Runs a Real Thing?",
     short: "Self-improving AI",
     where: "Article",
-    date: "2026-10",
+    date: "2026-10-08",
     url: "blogs/self-improving-agents.html",
     topics: ["AI agents", "Evals and benchmarks", "LLMs"],
     links: { "Read on X": "https://x.com/mitishraina/status/2133817168655798559" },

@@ -14,7 +14,7 @@ newTabs(main);
 const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${at(u)}"${tab(u)}>${t}</a>`).replace(/==(.+?)==/g, '<mark>$1</mark>');
 const linkRow = o => Object.entries(o || {}).filter(([, u]) => u).map(([t, u]) => `<a href="${esc(at(u))}"${tab(u)}>${esc(t)}</a>`).join('');
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
-const when = d => { const [y, m] = String(d ?? '').split('-'); return m ? `${MON[m - 1]} ${y}` : y };
+const when = d => { const [y, m, day] = String(d ?? '').split('-'); return m ? `${MON[m - 1]} ${day ? +day + ', ' : ''}${y}` : y };
 
 /* Read the content files. A typo in one only affects that one. */
 const read = f => { try { return f() } catch {} };
@@ -132,12 +132,12 @@ if (paste) {
   /* Photo, name and reading time around the date line */
   const meta = document.querySelector('.prose .meta');
   if (meta) {
-    const words = paste.textContent.replace(/\]\([^)]*\)/g, ' ').match(/[\p{L}\p{N}][^\s]*/gu)?.length || 0;
+    const words = paste.textContent.replace(/<math[\s\S]*?<\/math>|<[^>]+>|\]\([^)]*\)/g, ' ').match(/[\p{L}\p{N}][^\s]*/gu)?.length || 0;
     const by = document.createElement('div');
     by.className = 'byline';
     by.innerHTML = `${C.photo ? `<img src="${esc(at(C.photo))}" alt="">` : ''}<div><b>${esc(C.name)}</b></div>`;
     meta.replaceWith(by); by.lastElementChild.append(meta);
-    const time = `<span>${Math.max(1, Math.round(words / 225))} min read</span>`;
+    const time = `<span>${Math.max(1, Math.round(words / 238))} min read</span>`;
     meta.firstElementChild ? meta.firstElementChild.insertAdjacentHTML('afterend', time) : meta.insertAdjacentHTML('beforeend', time);
   }
   const lib = document.createElement('script');

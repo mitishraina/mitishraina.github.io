@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why Predicting Less Might Teach Machines More?</title>
+<meta name="description" content="How JEPA and world models learn by predicting meaning instead of pixels, from peekaboo to self-driving cars.">
+<link rel="icon" href="../assets/icon.svg">
+<script src="../assets/theme.js"></script>
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+
+<main class="wrap">
+<article class="prose">
+  <img class="cover" src="../files/covers/predicting-less.jpg" width="1800" height="720" alt="Vermeer's Girl with a Pearl Earring drawn in dots, with only a few squares, such as the eyes, lips and pearl, shown in full detail.">
+  <h1>Why Predicting Less Might Teach Machines More?</h1>
+  <p class="meta"><span>December 31, 2026</span></p>
+
+<script type="text/markdown">
+
+In 2024, two Caltech researchers, *Jieyu Zheng and Markus Meister*, put a number on human thought. Our senses take in roughly a billion bits per second. What we do with it, whether that's typing, playing Tetris or solving a Rubik's cube blindfolded, runs at about ten. Ten bits per second. A fast typist gets there at 120 words a minute. For every bit of information expressed through our behaviour, our sensory systems have taken in roughly a hundred million bits.
+
+They called the paper "***[The Unbearable Slowness of Being](https://arxiv.org/abs/2408.10234)***", and you can read it as a story about how limited we are. I read it differently. Something in us is very good at deciding what to throw away, and we cross roads and hold conversations on what's left.
+
+Well, we mostly don't train AI that way!
+
+## The Difference Between Seeing and Understanding
+
+A language model learns by predicting the next token. Given "the cat sat on the", it guesses what comes next, compares its prediction with the actual word, and adjusts its parameters. Repeated across enormous amounts of text, this simple process produces surprisingly capable models.
+
+The same idea of learning through prediction extends beyond language. Such as vision models, they often learn through a similar prediction-based process, only their predictions involve images rather than words. They might hide or corrupt parts of an image and ask the model to reconstruct what is missing, often by comparing pixels.
+
+In both cases, the model is rewarded for reproducing its training data, including details that may not matter. A leaf in the background can count just as much as the child standing in front of it.
+
+With language, much of this noise has already been filtered out. People don't describe every leaf when telling a story. They focus on what matters. Video, on the other hand, captures almost everything, leaving the model to figure out what's important and what's not.
+
+> **But does understanding the world really require predicting every detail of it?**
+
+One family of models bets that it doesn't. It's called JEPA (Joint-Embedding Predictive Architecture), and its central idea sounds almost backwards: **to understand more, predict less.**
+
+<figure>
+  <img src="../files/figures/predicting-less/pillar.png" width="1200" height="675" loading="lazy" alt="Three panels. What you see: a person walks behind a pillar. Predict the pixels: a blurred smear of every possible position. Predict the meaning: a person, behind the pillar, walking left.">
+  <figcaption>Average every possible future and you get a smear.</figcaption>
+</figure>
+
+## The Problem with Predicting Everything
+
+Think about peekaboo. Someone covers their face with their hands, and a baby watches. As babies grow, they begin to understand that the face hasn't disappeared. It's simply hidden and will soon reappear. That little game captures a surprisingly important problem in machine learning.
+
+While the face is hidden, there's quite a bit we can predict. We know it's still there, roughly where it is, and that it will probably reappear. But we don't know exactly what expression it will have. Will it be smiling? Sticking out its tongue? And there's certainly no way to predict every detail, down to individual eyelashes.
+
+This is where predicting every pixel becomes a problem. The model has to account for details that don't matter:
+
+1. **Too much detail.** It has to predict the eyelashes, the skin texture and the wallpaper, though none of them matter to the game.
+2. **Uncertainty.** Smile or tongue? If it must give one answer, the safest is the average of both: a blur. Modern generators can sample one sharp version instead, but they still have to draw all of it.
+3. **Meaning.** "The face is still there" isn't a pixel value. It's an idea.
+
+Text makes this problem somewhat easier to manage. A model can assign probabilities to possible next tokens. But the real world is far more continuous and unpredictable. There are simply too many possible ways the next moment could unfold.
+
+What matters, then, is not reproducing every detail of an observation, but learning a representation that preserves the information that matters. Turning raw data into a description that keeps what matters is called **representation learning**. It's the real subject of this article.
+
+## Teaching Machines How the World Works
+
+What that baby is developing is something valuable: a small internal model of how the world works.
+
+In AI, this is a **world model**: a system that learns how its world changes, so it can predict what comes next. The most useful kind also accounts for actions. Not just "what will happen?" but "what will happen if I do this?" You use yours constantly. You don't need to touch a hot pan to know how it ends.
+
+The idea has also found its way into AI research. In 2018, [David Ha and Jürgen Schmidhuber](https://worldmodels.github.io/) demonstrated how an agent could learn and practise inside its own learned representation of a game environment before acting in the actual game.
+
+But this raises an interesting question: *how do you build that imagination?* There are two broad answers:
+
+1. **Learn by reconstructing:** Predict the future and check it by rebuilding what the world would look like.
+2. **Learn by predicting meaning:** Skip the reconstruction and focus on whether the model has captured the important information about what comes next.
+
+The second path is JEPA.
+
+## The Art of Ignoring Things: JEPA
+
+Go back to the peekaboo game. While the face is hidden, consider two questions:
+
+- "Can you draw exactly what's behind the hands?"
+- "Can you tell me what's behind the hands?"
+
+The first requires reconstructing every visual detail. The second requires understanding what's there, even without knowing exactly how it looks.
+
+JEPA is built around the second idea. Instead of reconstructing a missing part of an image or video, it predicts a representation of that part: an embedding, that captures its important features without recreating every pixel. This gives the model a freedom that pixel prediction never does: it's allowed to leave things out. If the eyelashes can't be predicted, the representation can simply drop them.
+
+Now the name, ***Joint-Embedding Predictive Architecture***, describes how this works:
+
+- **Joint embedding:** the visible and hidden parts are both turned into representations, also called embeddings.
+- **Predictive**: The model uses the representation of the visible part to predict the representation of the hidden part.
+- **Architecture**: It describes a general approach to building models, rather than one particular model.
+
+## Inside the Architecture
+
+A JEPA model has three main components: the context encoder, the target encoder, and the predictor. Let's follow a picture of a cat with part of it hidden.
+
+<figure>
+  <img src="../files/figures/predicting-less/architecture.png" width="1200" height="675" loading="lazy" alt="JEPA diagram. The context encoder sees the visible patches of a cat picture and the predictor fills in the missing ones. The target encoder sees the whole picture. The loss compares the predicted and actual embeddings.">
+  <figcaption>The predictor, the target encoder and context encoder</figcaption>
+</figure>
+
+1. The ***context encoder*** sees only the visible part of the input: the patches of the cat that haven't been covered. Typically built using a Vision Transformer (ViT), it processes the visible patches and turns them into numerical representations called embeddings. Importantly, these patches share information with one another, allowing the model to understand each part in the context of the larger scene.
+2. The ***target encoder*** sees the full input, including the hidden regions. It has the same basic architecture as the context encoder and produces embeddings for the hidden patches. These embeddings serve as the reference, or answer key, for what the model is expected to predict.
+3. The ***predictor*** takes the context embeddings, along with information about the location of the hidden patches, and tries to predict their corresponding target embeddings. That positional information matters: the model needs to know not just that something is missing, but which part of the scene it is trying to predict.
+
+The predicted embeddings are then compared with the target embeddings. The difference between the two determines the training loss:
+
+<div class="formula"><math display="block"><msub><mi>ℒ</mi><mtext>JEPA</mtext></msub><mo>=</mo><mi>D</mi><mo stretchy="false">(</mo><msub><mover><mi>z</mi><mo stretchy="false">^</mo></mover><mtext>target</mtext></msub><mo>,</mo><msub><mi>z</mi><mtext>target</mtext></msub><mo stretchy="false">)</mo></math></div>
+
+And here's what makes JEPA interesting: nothing is ever turned back into an image. Unlike generative image models, there is no decoder reconstructing pixels, no attempt to redraw the hidden scene. The model learns entirely by comparing representations in the embedding space.
+
+Once training is complete, the predictor is generally no longer needed for standard downstream applications. What remains is the encoder, a network that has learned to extract useful representations from raw images or video, which can then serve as the foundation for other tasks.
+
+## The Perfect Way to Cheat
+
+There's a catch in JEPA's learning objective. The model is rewarded when its predicted embedding matches the target embedding. So *what if both encoders output the same thing every time?* Cat, car, human, leaf: always the same list of numbers. This way the predictions always match, the loss approaches zero, and the model learns absolutely nothing.
+
+This is called ***representation collapse***, and preventing it is one of the central challenges in building JEPA.
+
+<figure>
+  <img src="../files/figures/predicting-less/collapse.png" width="1199" height="597" loading="lazy" alt="Two plots. Healthy latent space: observations spread out, with similar ones close together. Collapsed latent space: all observations land on the same point.">
+  <figcaption>The collapsed model has the better loss, and it can't tell a cat from a car.</figcaption>
+</figure>
+
+The classic solution is to stop the answer key from cooperating. The target encoder isn't trained directly. No learning signal flows into it. Instead, it's a slow-moving average of the context encoder's past weights, known as an EMA. The model is chasing a slightly older, steadier version of itself, which makes the lazy solution much harder to fall into.
+
+The way the input is masked matters too. Hide only tiny patches, and the model may rely on nearby textures to make a reasonable prediction. Hide larger regions, and it has to learn more about the overall scene.
+
+EMA works well in practice but it's more of a trick than an actual solution. Researchers are exploring ways to avoid relying on it. [LeJEPA (2025)](https://arxiv.org/abs/2511.08544) takes a different approach, encouraging embeddings to maintain a well-distributed structure rather than collapsing into identical representations, using a method called SIGReg. [LeWorldModel (2026)](https://arxiv.org/abs/2603.19312) builds on related ideas to train a compact world model directly from pixels using just two loss terms.
+
+## Beyond Seeing: Learning to Act
+
+JEPA isn't limited to images. The same principle can be applied wherever a model can learn to predict meaningful representations from incomplete information. A-JEPA applies it to audio, while Brain-JEPA explores its use with fMRI recordings.
+
+But understanding the world is only part of the problem. What happens when a model has to act on that understanding? Its actions change the very world it is trying to predict.
+
+One application is in robotics. [V-JEPA 2-AC](https://arxiv.org/abs/2506.09985) uses a learned world model to evaluate possible robot movements against a desired goal. It predicts what the scene would look like in representation space after different actions, then selects the movement most likely to bring it closer to that goal.
+
+Autonomous driving takes this idea a step further. It's also one of the areas where the potential of world models becomes particularly interesting. Following developments in Tesla's approach to autonomous driving naturally leads to a deeper question: how can a car anticipate situations it hasn't fully observed yet, and reason about the consequences of its own actions?
+
+Consider a familiar scenario: a car approaching a parked van, with a pedestrian partially hidden behind it. The car needs to understand not just what's visible, but what might be happening beyond its field of view. Should it maintain its speed, slow down, or change its trajectory? Each decision leads to a different possible future.
+
+A predictive world model can help evaluate these possibilities by imagining how the scene might evolve under each candidate action. Rather than reconstructing every future frame, it predicts the corresponding future representations and uses them to evaluate possible trajectories.
+
+Several recent driving approaches explore related ideas. LAW predicts future scene features conditioned on a planned trajectory, while DA-WAM and ActWorld-JEPA explore action-conditioned predictions to evaluate possible futures.
+
+> The important shift is that the model is no longer just predicting what it might see next. It's predicting what might happen if it acts.
+
+## Putting World Models to the Test
+
+A model predicting a reasonable driving trajectory doesn't necessarily mean it can drive safely. To understand the difference, researchers use two broad approaches to evaluation: open-loop and closed-loop.
+
+In open-loop evaluation, the model is given a recorded driving scene and asked to predict what the car should do next. Its predicted trajectory is then compared with the path actually taken by a human driver.
+
+Let's dig deeper, before that it's worth understanding three metrics commonly used to evaluate predicted trajectories:
+
+- **ADE (Average Displacement Error):** Measures the average distance between the predicted and actual positions across the entire trajectory.
+- **FDE (Final Displacement Error):** Measures the distance between the two trajectories at the final prediction point.
+- **minADE:** When a model generates multiple possible trajectories, minADE measures the error of the closest one to the ground truth.
+
+These metrics are usually based on L2 distance, or Euclidean distance. They tell us how closely a model predicts human driving behaviour. But there's a catch: the vehicle never actually drives. Its decisions don't change the environment, and other road users don't react to them.
+
+<figure>
+  <img src="../files/figures/predicting-less/three-paths.gif" width="1200" height="675" loading="lazy" alt="Animation of a car approaching a parked van that hides a pedestrian, with three choices: hold speed, slow down or move over.">
+  <figcaption>One scene, three possible paths, and the future each one leads to.</figcaption>
+</figure>
+
+That's what closed-loop evaluation tries to address. Instead of comparing predictions against a recording, the model drives inside a simulator. Every action changes what happens next, forcing the vehicle to respond to the consequences of its decisions.
+
+To address both situations, researchers turn to simulation-based evaluation. Two benchmarks worth knowing are [Bench2Drive (B2D)](https://arxiv.org/abs/2406.03877) and [NAVSIM](https://arxiv.org/abs/2406.15349), although they approach the problem differently.
+
+**Bench2Drive (B2D)**, built on the CARLA simulator. It evaluates autonomous-driving systems across 220 routes and 44 interactive scenarios, covering situations such as overtaking, merging, pedestrian crossings and emergency braking.
+
+Its main metrics are:
+
+- **Driving Score (DS):** Combines route completion with penalties for collisions and traffic violations. A vehicle that makes progress but drives recklessly will receive a lower score.
+- **Success Rate (SR):** Measures how often the vehicle completes a route without traffic infractions.
+
+The distinction matters. A model cannot succeed simply by predicting a plausible trajectory. It has to navigate the scenario, make decisions and deal with what happens next.
+
+**NAVSIM**, by contrast, starts with real driving recordings and evaluates a planned trajectory through a four-second non-reactive simulation. Unlike Bench2Drive, other road users continue along their recorded paths rather than responding to the model's actions.
+
+NAVSIM uses two main metrics:
+
+- **PDMS (Predictive Driver Model Score):** Combines several aspects of driving, including collision avoidance, road compliance, progress and comfort.
+- **EPDMS (Extended Predictive Driver Model Score):** Introduced in NAVSIM v2, it extends the evaluation with additional driving-quality and safety considerations.
+
+NAVSIM also exposes a problem with ordinary driving datasets: a model that simply maintains its current speed and direction can perform surprisingly well when most recorded scenes involve straightforward driving. This is why more challenging subsets are important.
+
+Ultimately, these benchmarks measure different things. ADE and FDE tell us how closely a model predicts a human trajectory. NAVSIM evaluates the quality of a planned trajectory, while Bench2Drive tests how well a vehicle actually handles an interactive driving environment.
+
+> A model may know what a good driving decision looks like without necessarily knowing how to carry it out.
+
+## The Ideas That Led to JEPA
+
+JEPA didn't emerge out of nowhere. Its foundations came from two research directions that had been developing in parallel.
+
+The first was about ***learning to imagine***. World Models (2018) showed how an agent could learn inside its own simulated version of a game. Dreamer (2020) took this further, learning to predict future states and make decisions inside a compact internal representation. By 2023, DreamerV3 was learning to collect diamonds in Minecraft from scratch.
+
+The second was about ***learning without labels***. BYOL (2020) demonstrated that a model could learn useful representations by predicting the output of a slowly updated copy of itself. It wasn't a world model, but the idea of a slowly updated target network would become an important part of JEPA's training design.
+
+In 2022, Yann LeCun brought these broader ideas together in his position paper, *[A Path Towards Autonomous Machine Intelligence](https://openreview.net/forum?id=BZ5a1r-kVsf)*. It proposed a framework in which machines could learn internal representations of the world, predict how those representations change, and use them to plan.
+
+The research that followed gradually turned that vision into working architectures:
+
+- **2023:** I-JEPA brought the approach to images.
+- **2024:** V-JEPA extended it to video.
+- **2025:** V-JEPA 2 introduced large-scale video learning and action-conditioned planning through V-JEPA 2-AC. LeJEPA explored a more principled approach to preventing representation collapse.
+- **2026:** V-JEPA 2.1 improved the learning of detailed visual representations, while LeWorldModel explored simpler end-to-end world-model training.
+
+## What Predicting Less Doesn't Solve
+
+Nobody has shown that JEPA is the route to general intelligence, and it is far too early to call.
+
+Predicting further into the future remains difficult, especially when small changes in the present can lead to very different outcomes. Representation collapse is better understood, but finding reliable and scalable ways to prevent it remains an active research problem. And generative models keep getting better, which means predicting in latent space may not always be the better choice.
+
+I still find it the more interesting bet. We get by on ten bits a second because something in us decided what the other billion were worth. We don't process every detail of the world around us equally. We focus on what matters, ignore what doesn't, and build an understanding that helps us anticipate what comes next.
+
+> That is the interesting question JEPA raises: **can machines learn to make the same distinction between what they see and what they actually need to understand?**
+
+If this article has sparked your interest, here are a few resources I'd recommend exploring. This is also the suggested order of reading:
+
+1. [World Models (2018)](https://arxiv.org/abs/1803.10122)
+2. [PlaNet (2019)](https://arxiv.org/abs/1811.04551)
+3. [Dreamer (2020)](https://arxiv.org/abs/1912.01603)
+4. [BYOL (2020)](https://arxiv.org/abs/2006.07733)
+5. [VICReg (2021)](https://arxiv.org/abs/2105.04906)
+6. [A Path Towards Autonomous Machine Intelligence (2022)](https://openreview.net/forum?id=BZ5a1r-kVsf)
+7. [DreamerV3 (2023)](https://arxiv.org/abs/2301.04104)
+8. [I-JEPA (2023)](https://arxiv.org/abs/2301.08243)
+9. [V-JEPA (2024)](https://arxiv.org/abs/2404.08471)
+10. [V-JEPA 2 (2025)](https://arxiv.org/abs/2506.09985)
+11. [LeJEPA (2025)](https://arxiv.org/abs/2511.08544)
+
+</script>
+</article>
+</main>
+
+<script src="../content/profile.js"></script>
+<script src="../content/publications.js"></script>
+<script src="../content/projects.js"></script>
+<script src="../content/blogs.js"></script>
+<script src="../content/experience.js"></script>
+<script src="../assets/site.js"></script>
+</body>
+</html>
