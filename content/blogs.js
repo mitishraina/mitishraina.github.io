@@ -30,7 +30,7 @@ const blogs = [
     date: "2026-11-17",
     url: "blogs/measure-intelligence.html",
     topics: ["AI agents", "Evals and benchmarks"],
-    links: { "Read on X": "https://x.com/mitishraina/status/2135390128441114896" },
+    links: { "View on X ↗": "https://x.com/mitishraina/status/2135390128441114896" },
   },
   {
     title: "Is Self-Improving AI agents on Long-Horizon Runs a Real Thing?",
@@ -39,6 +39,6 @@ const blogs = [
     date: "2026-10-08",
     url: "blogs/self-improving-agents.html",
     topics: ["AI agents", "Evals and benchmarks", "LLMs"],
-    links: { "Read on X": "https://x.com/mitishraina/status/2133817168655798559" },
+    links: { "View on X ↗": "https://x.com/mitishraina/status/2133817168655798559" },
   },
 ];

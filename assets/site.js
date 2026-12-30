@@ -12,7 +12,9 @@ const tab = u => /^https?:|\.pdf$/i.test(u) ? ' target="_blank" rel="noopener"' 
 const newTabs = el => el.querySelectorAll('a[href]').forEach(a => { if (tab(a.getAttribute('href'))) { a.target = '_blank'; a.rel = 'noopener' } });
 newTabs(main);
 const rich = s => esc(s).replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (_, t, u) => `<a href="${at(u)}"${tab(u)}>${t}</a>`).replace(/==(.+?)==/g, '<mark>$1</mark>');
-const linkRow = o => Object.entries(o || {}).filter(([, u]) => u).map(([t, u]) => `<a href="${esc(at(u))}"${tab(u)}>${esc(t)}</a>`).join('');
+/* A ↗ at the end of a link's name moves when the link is hovered */
+const arrow = t => esc(t).replace(/↗$/, '<span class="arrow" aria-hidden="true">↗&#xFE0E;</span>');
+const linkRow = o => Object.entries(o || {}).filter(([, u]) => u).map(([t, u]) => `<a href="${esc(at(u))}"${tab(u)}>${arrow(t)}</a>`).join('');
 const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const when = d => { const [y, m, day] = String(d ?? '').split('-'); return m ? `${MON[m - 1]} ${day ? +day + ', ' : ''}${y}` : y };
 
@@ -163,7 +165,7 @@ document.querySelectorAll('[data-list]').forEach(el => {
     return;
   }
   const some = all.slice(0, +el.dataset.limit || all.length);
-  el.innerHTML = `<div class="list">${some.map(x => one(x, 'brief' in el.dataset)).join('')}</div>` + (some.length < all.length ? `<a class="more" href="${esc(at(name + '/'))}">All ${all.length} ${name === 'blogs' ? 'pieces' : name}</a>` : '');
+  el.innerHTML = `<div class="list">${some.map(x => one(x, 'brief' in el.dataset)).join('')}</div>` + (some.length < all.length ? `<a class="more" href="${esc(at(name + '/'))}">${name === 'blogs' ? arrow('Writing archive ↗') : `All ${all.length} ${name}`}</a>` : '');
 });
 
 /* <figure data-figure> on the home page */
@@ -276,7 +278,7 @@ if (C.analytics && !local) {
   const track = (name, data) => { try { window.umami?.track(cut(name, 50), { ...data, page }) } catch {} };
   document.addEventListener('click', e => {
     const el = e.target.closest('a[href],button'); if (!el) return;
-    const href = el.getAttribute('href') || '', what = cut(el.getAttribute('aria-label') || el.textContent, 80);
+    const href = el.getAttribute('href') || '', what = cut(el.getAttribute('aria-label') || el.textContent.replace(/\s*↗.*$/, ''), 80);
     const entry = cut(el.closest('.item')?.querySelector('h3').textContent, 80), about = entry && entry !== what ? { about: entry } : {};
     if (/\.pdf$/i.test(href)) track('Open CV', about);
     else if (el.target === '_blank' || /^mailto:/i.test(href)) track(`Open ${what}`, { ...about, link: href });

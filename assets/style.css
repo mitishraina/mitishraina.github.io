@@ -17,6 +17,8 @@ a,.acts button,#topics span{--line:0%;--faint:100%;color:inherit;text-decoration
   transition:background-size .35s cubic-bezier(.6,0,.2,1)}
 a:hover,a:focus-visible,.acts button:hover,.acts button:focus-visible,#topics button:hover span,#topics button:focus-visible span,nav [aria-current]{--line:100%}
 nav a,section h2 a,.item h3 a{--faint:0%}
+.arrow{display:inline-block;transition:transform .35s cubic-bezier(.6,0,.2,1)}
+a:hover .arrow,a:focus-visible .arrow{transform:translate(3px,-3px)}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
 p,h1,h2,h3,figure,ul{margin:0;padding:0}
