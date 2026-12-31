@@ -14,6 +14,7 @@ const blogs = [
     date: "2026-12-31",
     url: "blogs/predicting-less.html",
     topics: ["World models", "Evals and benchmarks"],
+    links: { "View on X ↗": "https://x.com/mitishraina/status/2138334108745122291?P7=faFAfBTMHUZTPb3k26s"}
   },
   {
     title: "Where Agent Memory Breaks: a failure study of Supermemory on LongMemEval",
